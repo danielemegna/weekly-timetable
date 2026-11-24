@@ -13,12 +13,12 @@ body {
     justify-self: center;
   }
 
-  prev-button { background: url('../img/cat-left.png') no-repeat center center; }
-  next-button { background: url('../img/cat-right.png') no-repeat center center; }
-  prev-button, next-button {
+  #prev-button { background: url('../img/cat-left.png') no-repeat center center; }
+  #next-button { background: url('../img/cat-right.png') no-repeat center center; }
+  #prev-button, #next-button {
+    display: block;
     height: 3em;
     width: 3em;
-    display: block;
     background-size: contain;
   }
 }
