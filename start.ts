@@ -4,12 +4,16 @@ import Fastify from 'fastify'
 import fastifyView from '@fastify/view'
 import fastifyStatic from '@fastify/static'
 import handlebars from 'handlebars'
+import dayjs from 'dayjs'
+import isoWeek from 'dayjs/plugin/isoWeek'
 import { getDefaultNamesFor, getNamesFor } from './usecases/view'
 import { addToShift, addToShiftAsDefault } from './usecases/add'
 import { deleteFromDefaultShift, deleteFromShift } from './usecases/delete'
 import { getWeekNotesFor } from './usecases/view-week-notes'
 import { storeWeekNotes } from './usecases/store-week-notes'
 import { getDatabaseOrDefault } from './usecases/db-access'
+
+dayjs.extend(isoWeek)
 
 const app = Fastify()
 
@@ -22,18 +26,17 @@ app.get('/', async (_request, reply) => {
 })
 
 app.get('/v2', async (request, reply) => {
-  const { weekNumber: weekParam, year: year } = request.query as Record<string, string>
+  const { weekNumber: weekParam, year: yearParam } = request.query as Record<string, string>
   let requestedWeek = parseInt(weekParam || '')
-  let requestedYear = parseInt(year || '')
-  if(Number.isNaN(requestedWeek) || Number.isNaN(requestedYear)) {
-    const today = new Date()
-    const todayIsoWeek = getIsoWeek(today)
-    requestedWeek = todayIsoWeek.weekNumber
-    requestedYear = todayIsoWeek.year
+  let requestedYear = parseInt(yearParam || '')
+  if (Number.isNaN(requestedWeek) || Number.isNaN(requestedYear)) {
+    const today = dayjs()
+    requestedWeek = today.isoWeek()
+    requestedYear = today.isoWeekYear()
   }
 
-  const monday = getDateOfIsoWeek(requestedWeek, requestedYear)
   const weekDbContent = getDatabaseOrDefault(requestedWeek)
+  const monday = getMondayOfWeek(requestedWeek, requestedYear)
 
   return reply.view('v2.html', { db: weekDbContent, monday })
 })
@@ -151,6 +154,11 @@ function parseEditTarget(queryParams: Record<string, string>): EditTarget {
   return { weekNumber, year, dayOfWeek, shift, isDefaultWeek }
 }
 
+function getMondayOfWeek(weekNumber: number, year: number): Date {
+  const weekOneAnchor = dayjs(`${year}-01-04`)
+  return weekOneAnchor.isoWeek(weekNumber).startOf('isoWeek').toDate()
+}
+
 handlebars.registerHelper('monthYear', (monday: Date) =>
   `${('0' + (monday.getMonth() + 1)).slice(-2)}.${monday.getFullYear()}`)
 
@@ -167,28 +175,3 @@ handlebars.registerHelper('shiftClass', (names: string[]) =>
   !names || names.length === 0 ? 'empty' : names.length === 1 ? 'warn' : '')
 
 handlebars.registerHelper('joinNames', (names: string[]) => names ? names.join(', ') : '')
-
-function getIsoWeek(date: Date): { weekNumber: number, year: number } {
-  const thursday = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
-  thursday.setUTCDate(thursday.getUTCDate() - ((thursday.getUTCDay() + 6) % 7) + 3)
-
-  const firstThursday = new Date(Date.UTC(thursday.getUTCFullYear(), 0, 4))
-  firstThursday.setUTCDate(firstThursday.getUTCDate() - ((firstThursday.getUTCDay() + 6) % 7) + 3)
-
-  return {
-    weekNumber: 1 + Math.round((thursday.getTime() - firstThursday.getTime()) / 604800000),
-    year: thursday.getUTCFullYear(),
-  }
-}
-
-function getMondayOfWeek(date: Date): Date {
-  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7))
-  return monday
-}
-
-function getDateOfIsoWeek(weekNumber: number, isoYear: number): Date {
-  const monday = getMondayOfWeek(new Date(isoYear, 0, 4))
-  monday.setDate(monday.getDate() + (weekNumber - 1) * 7)
-  return monday
-}
