@@ -153,7 +153,7 @@ function parseEditTarget(queryParams: Record<string, string>): EditTarget {
 handlebars.registerHelper('monthYear', (monday: Date) =>
   `${('0' + (monday.getMonth() + 1)).slice(-2)}.${monday.getFullYear()}`)
 
-handlebars.registerHelper('weekdayLabel', (_monday: Date, dayOfWeek: number) =>
+handlebars.registerHelper('weekdayLabel', (dayOfWeek: number) =>
   ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'][dayOfWeek])
 
 handlebars.registerHelper('dayOfMonth', (monday: Date, dayOfWeek: number) => {
