@@ -22,17 +22,18 @@ app.get('/', async (_request, reply) => {
 })
 
 app.get('/v2', async (request, reply) => {
-  const { weekNumber: weekParam } = request.query as Record<string, string>
-  const today = new Date()
-  const requestedWeek = weekParam ? parseInt(weekParam) : NaN
-  const hasWeekOverride = !Number.isNaN(requestedWeek)
-  const { weekNumber: currentWeek, year: isoYear } = getIsoWeek(today)
-  const weekNumber = hasWeekOverride ? requestedWeek : currentWeek
-  const monday = getMondayOfWeek(hasWeekOverride
-    ? getDateOfIsoWeek(weekNumber, isoYear)
-    : today)
+  const { weekNumber: weekParam, year: year } = request.query as Record<string, string>
+  let requestedWeek = parseInt(weekParam || '')
+  let requestedYear = parseInt(year || '')
+  if(Number.isNaN(requestedWeek) || Number.isNaN(requestedYear)) {
+    const today = new Date()
+    const todayIsoWeek = getIsoWeek(today)
+    requestedWeek = todayIsoWeek.weekNumber
+    requestedYear = todayIsoWeek.year
+  }
 
-  const weekDbContent = getDatabaseOrDefault(weekNumber)
+  const monday = getDateOfIsoWeek(requestedWeek, requestedYear)
+  const weekDbContent = getDatabaseOrDefault(requestedWeek)
 
   return reply.view('v2.html', { db: weekDbContent, monday })
 })
