@@ -1,17 +1,17 @@
-import path from 'path'
-import fs from 'fs'
-import Fastify from 'fastify'
-import fastifyView from '@fastify/view'
 import fastifyStatic from '@fastify/static'
-import handlebars from 'handlebars'
+import fastifyView from '@fastify/view'
 import dayjs from 'dayjs'
 import isoWeek from 'dayjs/plugin/isoWeek'
-import { getDefaultNamesFor, getNamesFor } from './usecases/view'
+import Fastify from 'fastify'
+import fs from 'fs'
+import handlebars from 'handlebars'
+import path from 'path'
 import { addToShift, addToShiftAsDefault } from './usecases/add'
-import { deleteFromDefaultShift, deleteFromShift } from './usecases/delete'
-import { getWeekNotesFor } from './usecases/view-week-notes'
-import { storeWeekNotes } from './usecases/store-week-notes'
 import { getDatabaseOrDefault } from './usecases/db-access'
+import { deleteFromDefaultShift, deleteFromShift } from './usecases/delete'
+import { storeWeekNotes } from './usecases/store-week-notes'
+import { getDefaultNamesFor, getNamesFor } from './usecases/view'
+import { getWeekNotesFor } from './usecases/view-week-notes'
 
 dayjs.extend(isoWeek)
 
@@ -159,19 +159,18 @@ function getMondayOfWeek(weekNumber: number, year: number): Date {
   return weekOneAnchor.isoWeek(weekNumber).startOf('isoWeek').toDate()
 }
 
-handlebars.registerHelper('monthYear', (monday: Date) =>
-  `${('0' + (monday.getMonth() + 1)).slice(-2)}.${monday.getFullYear()}`)
+handlebars.registerHelper('monthYear', (monday: Date) => dayjs(monday).format('MM.YYYY'))
 
 handlebars.registerHelper('weekdayLabel', (dayOfWeek: number) =>
-  ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'][dayOfWeek])
+  ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'][dayOfWeek]
+)
 
-handlebars.registerHelper('dayOfMonth', (monday: Date, dayOfWeek: number) => {
-  const day = new Date(monday)
-  day.setDate(day.getDate() + dayOfWeek)
-  return day.getDate()
-})
+handlebars.registerHelper('dayOfMonth', (monday: Date, dayOfWeek: number) =>
+  dayjs(monday).add(dayOfWeek, 'day').date()
+)
 
 handlebars.registerHelper('shiftClass', (names: string[]) =>
-  !names || names.length === 0 ? 'empty' : names.length === 1 ? 'warn' : '')
+  !names || names.length === 0 ? 'empty' : names.length === 1 ? 'warn' : ''
+)
 
 handlebars.registerHelper('joinNames', (names: string[]) => names ? names.join(', ') : '')
