@@ -35,10 +35,19 @@ app.get('/v2', async (request, reply) => {
     requestedYear = today.isoWeekYear()
   }
 
-  const weekDbContent = getDatabaseOrDefault(requestedWeek)
   const monday = getMondayOfWeek(requestedWeek, requestedYear)
+  const prevMonday = dayjs(monday).subtract(1, 'week')
+  const nextMonday = dayjs(monday).add(1, 'week')
+  const weekDbContent = getDatabaseOrDefault(requestedWeek)
 
-  return reply.view('v2.html', { db: weekDbContent, monday })
+  return reply.view('v2.html', {
+    db: weekDbContent,
+    monday,
+    prevWeek: prevMonday.isoWeek(),
+    prevYear: prevMonday.isoWeekYear(),
+    nextWeek: nextMonday.isoWeek(),
+    nextYear: nextMonday.isoWeekYear(),
+  })
 })
 
 app.get('/database/*', async (request, reply) => {
