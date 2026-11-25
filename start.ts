@@ -1,6 +1,6 @@
 import fastifyStatic from '@fastify/static'
 import fastifyView from '@fastify/view'
-import dayjs from 'dayjs'
+import dayjs, { Dayjs as DayjsDate } from 'dayjs'
 import isoWeek from 'dayjs/plugin/isoWeek'
 import Fastify from 'fastify'
 import fs from 'fs'
@@ -27,22 +27,23 @@ app.get('/', async (_request, reply) => {
 
 app.get('/v2', async (request, reply) => {
   const { weekNumber: weekParam, year: yearParam } = request.query as Record<string, string>
-  let requestedWeek = parseInt(weekParam || '')
-  let requestedYear = parseInt(yearParam || '')
-  if (Number.isNaN(requestedWeek) || Number.isNaN(requestedYear)) {
+  let weekNumber = parseInt(weekParam || '')
+  let year = parseInt(yearParam || '')
+
+  if (Number.isNaN(weekNumber) || Number.isNaN(year)) {
     const today = dayjs()
-    requestedWeek = today.isoWeek()
-    requestedYear = today.isoWeekYear()
+    weekNumber = today.isoWeek()
+    year = today.isoWeekYear()
   }
 
-  const monday = getMondayOfWeek(requestedWeek, requestedYear)
-  const prevMonday = dayjs(monday).subtract(1, 'week')
-  const nextMonday = dayjs(monday).add(1, 'week')
-  const weekDbContent = getDatabaseOrDefault(requestedWeek)
+  const monday = getMondayOfWeek(weekNumber, year)
+  const prevMonday = monday.subtract(1, 'week')
+  const nextMonday = monday.add(1, 'week')
+  const weekDbContent = getDatabaseOrDefault(weekNumber)
 
   return reply.view('v2.html', {
     db: weekDbContent,
-    monday,
+    monday: monday.toDate(),
     prevWeek: prevMonday.isoWeek(),
     prevYear: prevMonday.isoWeekYear(),
     nextWeek: nextMonday.isoWeek(),
@@ -163,9 +164,9 @@ function parseEditTarget(queryParams: Record<string, string>): EditTarget {
   return { weekNumber, year, dayOfWeek, shift, isDefaultWeek }
 }
 
-function getMondayOfWeek(weekNumber: number, year: number): Date {
+function getMondayOfWeek(weekNumber: number, year: number): DayjsDate {
   const weekOneAnchor = dayjs(`${year}-01-04`)
-  return weekOneAnchor.isoWeek(weekNumber).startOf('isoWeek').toDate()
+  return weekOneAnchor.isoWeek(weekNumber).startOf('isoWeek')
 }
 
 handlebars.registerHelper('monthYear', (monday: Date) => dayjs(monday).format('MM.YYYY'))
