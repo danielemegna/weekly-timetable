@@ -42,6 +42,7 @@ app.get('/v2', async (request, reply) => {
   const weekDbContent = getDatabaseOrDefault(weekNumber)
 
   return reply.view('v2.html', {
+    weekNumber,
     db: weekDbContent,
     monday: monday.toDate(),
     prevWeekLink: `/v2?weekNumber=${prevMonday.isoWeek()}&year=${prevMonday.isoWeekYear()}`,
@@ -176,6 +177,11 @@ handlebars.registerHelper('weekdayLabel', (dayOfWeek: number) =>
 handlebars.registerHelper('dayOfMonth', (monday: Date, dayOfWeek: number) =>
   dayjs(monday).add(dayOfWeek, 'day').date()
 )
+
+handlebars.registerHelper('tableColorClass', (weekNumber: number) => {
+    const cssClasses = ["blue", "green", "purple", "yellow", "pink"] //, "orange", "red"]
+    return cssClasses[weekNumber % cssClasses.length]
+})
 
 handlebars.registerHelper('shiftClass', (names: string[]) =>
   !names || names.length === 0 ? 'empty' : names.length === 1 ? 'warn' : ''
