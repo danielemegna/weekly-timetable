@@ -44,10 +44,8 @@ app.get('/v2', async (request, reply) => {
   return reply.view('v2.html', {
     db: weekDbContent,
     monday: monday.toDate(),
-    prevWeek: prevMonday.isoWeek(),
-    prevYear: prevMonday.isoWeekYear(),
-    nextWeek: nextMonday.isoWeek(),
-    nextYear: nextMonday.isoWeekYear(),
+    prevWeekLink: `/v2?weekNumber=${prevMonday.isoWeek()}&year=${prevMonday.isoWeekYear()}`,
+    nextWeekLink: `/v2?weekNumber=${nextMonday.isoWeek()}&year=${nextMonday.isoWeekYear()}`,
   })
 })
 
