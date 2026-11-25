@@ -32,8 +32,8 @@
     </table>
     {{#if db.notes }}
       <div id="week-notes" class="full">{{db.notes}}</div>
-    {{else}}
-      <div id="week-notes" class="hidden"></div>
+    {{else if allowEdit}}
+      <a id="add-week-notes" href="/edit-week-notes?week={{weekNumber}}">+</a>
     {{/if}}
     <script>
       function goToFirstWeek() {
