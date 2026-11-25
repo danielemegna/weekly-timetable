@@ -90,19 +90,32 @@ body {
   &.red tbody tr:nth-last-child(-n+2) { background-color: #e06665; }
 }
 
-#week-notes {
+#week-notes, #add-week-notes {
+  display: block;
   margin-top: 1em;
   padding: 0.6em;
+  box-shadow: 5px 10px 8px #888888;
   background-color: #ffffb0;
   border: 1px solid #e6c85c;
   font-size: 1em;
-  box-shadow: 5px 10px 8px #888888;
+}
+
+#add-week-notes {
+  text-decoration: none;
+  border-radius: 20px;
+  width: 20px;
+  text-align: center;
+  color:#d0b44d;
+}
+
+#week-notes {
 
   &.full {
     min-height: 6em;
     white-space: break-spaces;
   }
 
+  /* remove from here releasing v2 */
   &.empty {
     border-radius: 20px;
     width: 20px;
@@ -115,5 +128,6 @@ body {
   &.hidden {
     display: none;
   }
-}
+  /* remove to here releasing v2 */
 
+}

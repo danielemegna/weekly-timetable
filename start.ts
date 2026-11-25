@@ -26,7 +26,7 @@ app.get('/', async (_request, reply) => {
 })
 
 app.get('/v2', async (request, reply) => {
-  const { weekNumber: weekParam, year: yearParam } = request.query as Record<string, string>
+  const { weekNumber: weekParam, year: yearParam, editor } = request.query as Record<string, string>
   let weekNumber = parseInt(weekParam || '')
   let year = parseInt(yearParam || '')
 
@@ -45,8 +45,9 @@ app.get('/v2', async (request, reply) => {
     weekNumber,
     db: weekDbContent,
     monday: monday.toDate(),
-    prevWeekLink: `/v2?weekNumber=${prevMonday.isoWeek()}&year=${prevMonday.isoWeekYear()}`,
-    nextWeekLink: `/v2?weekNumber=${nextMonday.isoWeek()}&year=${nextMonday.isoWeekYear()}`,
+    prevWeekLink: `/v2?weekNumber=${prevMonday.isoWeek()}&year=${prevMonday.isoWeekYear()}&editor=${editor}`,
+    nextWeekLink: `/v2?weekNumber=${nextMonday.isoWeek()}&year=${nextMonday.isoWeekYear()}&editor=${editor}`,
+    allowEdit: editor === 'federica',
   })
 })
 
