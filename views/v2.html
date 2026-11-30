@@ -23,9 +23,23 @@
       <tbody>
         {{#each db.shifts}}
           <tr>
-            <td>{{weekdayLabel @index}} {{dayOfMonth ../monday @index}}</td>
-            <td class="{{shiftClass (lookup this 0)}}">{{joinNames (lookup this 0)}}</td>
-            <td class="{{shiftClass (lookup this 1)}}">{{joinNames (lookup this 1)}}</td>
+            <td>{{weekdayLabel @index}} {{dayOfMonth @root.monday @index}}</td>
+            <td
+              class="{{shiftClass (lookup this 0)}}"
+              {{#if @root.allowEdit}}
+                onclick="redirectToEditPage({{@root.weekNumber}}, {{@root.year}}, {{@index}}, 0)"
+              {{/if}}
+            >
+              {{joinNames (lookup this 0)}}
+            </td>
+            <td
+              class="{{shiftClass (lookup this 1)}}"
+              {{#if @root.allowEdit}}
+                onclick="redirectToEditPage({{@root.weekNumber}}, {{@root.year}}, {{@index}}, 1)"
+              {{/if}}
+            >
+              {{joinNames (lookup this 1)}}
+            </td>
           </tr>
         {{/each}}
       </tbody>
@@ -41,6 +55,9 @@
         visitingUrlSearchParams.delete('weekNumber')
         visitingUrlSearchParams.delete('year')
         location.search = visitingUrlSearchParams.toString()
+      }
+      function redirectToEditPage(weekNumber, year, dayOfWeek, shift) {
+        location.href = `/edit?week=${weekNumber}&year=${year}&dayOfWeek=${dayOfWeek}&shift=${shift}`
       }
     </script>
   </body>

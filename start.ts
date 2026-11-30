@@ -43,8 +43,9 @@ app.get('/v2', async (request, reply) => {
 
   return reply.view('v2.html', {
     weekNumber,
-    db: weekDbContent,
+    year,
     monday: monday.toDate(),
+    db: weekDbContent,
     prevWeekLink: `/v2?weekNumber=${prevMonday.isoWeek()}&year=${prevMonday.isoWeekYear()}&editor=${editor}`,
     nextWeekLink: `/v2?weekNumber=${nextMonday.isoWeek()}&year=${nextMonday.isoWeekYear()}&editor=${editor}`,
     allowEdit: editor === 'federica',
