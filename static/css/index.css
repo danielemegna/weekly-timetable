@@ -109,25 +109,6 @@ body {
 }
 
 #week-notes {
-
-  &.full {
-    min-height: 6em;
-    white-space: break-spaces;
-  }
-
-  /* remove from here releasing v2 */
-  &.empty {
-    border-radius: 20px;
-    width: 20px;
-    text-align: center;
-    vertical-align: middle;
-    color:#d0b44d;
-    &:before { content: "+"; }
-  }
-
-  &.hidden {
-    display: none;
-  }
-  /* remove to here releasing v2 */
-
+  min-height: 6em;
+  white-space: break-spaces;
 }
