@@ -45,7 +45,7 @@
       </tbody>
     </table>
     {{#if db.notes }}
-      <div id="week-notes" class="full">{{db.notes}}</div>
+      <div id="week-notes">{{db.notes}}</div>
     {{else if allowEdit}}
       <a id="add-week-notes" href="/edit-week-notes?week={{weekNumber}}">+</a>
     {{/if}}

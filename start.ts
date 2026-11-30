@@ -21,11 +21,7 @@ app.register(fastifyStatic, { root: path.join(__dirname, 'static'), wildcard: fa
 app.register(fastifyView, { engine: { handlebars }, root: path.join(__dirname, 'views') })
 app.register(require('@fastify/formbody'));
 
-app.get('/', async (_request, reply) => {
-  return reply.view('index.html')
-})
-
-app.get('/v2', async (request, reply) => {
+app.get('/', async (request, reply) => {
   const { weekNumber: weekParam, year: yearParam, editor } = request.query as Record<string, string>
   let weekNumber = parseInt(weekParam || '')
   let year = parseInt(yearParam || '')
@@ -46,8 +42,8 @@ app.get('/v2', async (request, reply) => {
     year,
     monday: monday.toDate(),
     db: weekDbContent,
-    prevWeekLink: `/v2?weekNumber=${prevMonday.isoWeek()}&year=${prevMonday.isoWeekYear()}&editor=${editor}`,
-    nextWeekLink: `/v2?weekNumber=${nextMonday.isoWeek()}&year=${nextMonday.isoWeekYear()}&editor=${editor}`,
+    prevWeekLink: `/?weekNumber=${prevMonday.isoWeek()}&year=${prevMonday.isoWeekYear()}&editor=${editor}`,
+    nextWeekLink: `/?weekNumber=${nextMonday.isoWeek()}&year=${nextMonday.isoWeekYear()}&editor=${editor}`,
     allowEdit: editor === 'federica',
   })
 })
