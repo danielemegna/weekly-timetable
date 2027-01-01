@@ -100,22 +100,24 @@ app.post('/edit', async (request, reply) => {
 
 app.get('/edit-week-notes', async (request, reply) => {
   const queryParams = request.query as Record<string, string>
-  const weekNumber = parseInt(queryParams.week || '1')
+  const weekNumber = parseInt(queryParams.week || '38')
+  const year = parseInt(queryParams.year || '1990')
 
   const notes = getWeekNotesFor(weekNumber)
 
-  return reply.view('edit-week-notes.html', { notes, weekNumber })
+  return reply.view('edit-week-notes.html', { notes, weekNumber, year })
 })
 
 app.post('/edit-week-notes', async (request, reply) => {
   const queryParams = request.query as Record<string, string>
-  const weekNumber = parseInt(queryParams.week || '1')
+  const weekNumber = parseInt(queryParams.week || '38')
+  const year = parseInt(queryParams.year || '1990')
   const { notes } = request.body as any
 
   storeWeekNotes(notes, weekNumber)
 
   // auto-close after save
-  reply.redirect(`/?editor=federica&weekNumber=${weekNumber}`)
+  reply.redirect(`/?editor=federica&weekNumber=${weekNumber}&year=${year}`)
 })
 
 app.listen({ port: 8125, host: '0.0.0.0' }, (err, address) => {
