@@ -45,9 +45,15 @@
       </tbody>
     </table>
     {{#if db.notes }}
-      <div id="week-notes">{{db.notes}}</div>
+      {{#if allowEdit }}
+        <a href="/edit-week-notes?week={{weekNumber}}&year={{year}}">
+          <div id="week-notes">{{db.notes}}</div>
+        </a>
+      {{else}}
+        <div id="week-notes">{{db.notes}}</div>
+      {{/if}}
     {{else if allowEdit}}
-      <a id="add-week-notes" href="/edit-week-notes?week={{weekNumber}}">+</a>
+      <a id="add-week-notes" href="/edit-week-notes?week={{weekNumber}}&year={{year}}">+</a>
     {{/if}}
     <script>
       function goToFirstWeek() {
