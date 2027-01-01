@@ -37,13 +37,20 @@ app.get('/', async (request, reply) => {
   const nextMonday = monday.add(1, 'week')
   const weekDbContent = getDatabaseOrDefault(weekNumber)
 
+  let prevWeekLink = `/?weekNumber=${prevMonday.isoWeek()}&year=${prevMonday.isoWeekYear()}`
+  let nextWeekLink = `/?weekNumber=${nextMonday.isoWeek()}&year=${nextMonday.isoWeekYear()}`
+  if (editor) {
+    prevWeekLink = prevWeekLink.concat(`&editor=${editor}`)
+    nextWeekLink = nextWeekLink.concat(`&editor=${editor}`)
+  }
+
   return reply.view('index.html', {
     weekNumber,
     year,
     monday: monday.toDate(),
     db: weekDbContent,
-    prevWeekLink: `/?weekNumber=${prevMonday.isoWeek()}&year=${prevMonday.isoWeekYear()}&editor=${editor}`,
-    nextWeekLink: `/?weekNumber=${nextMonday.isoWeek()}&year=${nextMonday.isoWeekYear()}&editor=${editor}`,
+    prevWeekLink,
+    nextWeekLink,
     allowEdit: editor === 'federica',
   })
 })
