@@ -37,7 +37,7 @@ app.get('/', async (request, reply) => {
   const nextMonday = monday.add(1, 'week')
   const weekDbContent = getDatabaseOrDefault(weekNumber)
 
-  return reply.view('v2.html', {
+  return reply.view('index.html', {
     weekNumber,
     year,
     monday: monday.toDate(),
