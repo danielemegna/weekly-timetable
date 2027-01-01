@@ -96,7 +96,7 @@ body {
   &.red tbody tr:nth-last-child(-n+2) { background-color: #e06665; }
 }
 
-#week-notes, #add-week-notes {
+#week-notes, #add-week-notes-icon {
   display: block;
   margin-top: 1em;
   padding: 0.6em;
@@ -106,10 +106,9 @@ body {
   font-size: 1em;
 }
 
-#add-week-notes {
-  text-decoration: none;
+#add-week-notes-icon {
   border-radius: 20px;
-  width: 20px;
+  width: 30%;
   text-align: center;
   color:#d0b44d;
 }

@@ -44,17 +44,21 @@
         {{/each}}
       </tbody>
     </table>
-    {{#if db.notes }}
-      {{#if allowEdit }}
-        <a href="/edit-week-notes?week={{weekNumber}}&year={{year}}">
-          <div id="week-notes">{{db.notes}}</div>
-        </a>
-      {{else}}
-        <div id="week-notes">{{db.notes}}</div>
-      {{/if}}
-    {{else if allowEdit}}
-      <a id="add-week-notes" href="/edit-week-notes?week={{weekNumber}}&year={{year}}">+</a>
+
+    {{#if allowEdit }}
+      <a href="/edit-week-notes?week={{weekNumber}}&year={{year}}">
     {{/if}}
+
+    {{#if db.notes }}
+      <div id="week-notes">{{db.notes}}</div>
+    {{else if allowEdit}}
+      <div id="add-week-notes-icon">+</div>
+    {{/if}}
+
+    {{#if allowEdit }}
+      </a>
+    {{/if}}
+
     <script>
       function goToFirstWeek() {
         var visitingUrlSearchParams = new URLSearchParams(location.search)
