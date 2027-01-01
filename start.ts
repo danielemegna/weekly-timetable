@@ -100,7 +100,7 @@ app.post('/edit', async (request, reply) => {
 
 app.get('/edit-week-notes', async (request, reply) => {
   const queryParams = request.query as Record<string, string>
-  const weekNumber = parseInt(queryParams.week || '38')
+  const weekNumber = parseInt(queryParams.weekNumber || '38')
   const year = parseInt(queryParams.year || '1990')
 
   const notes = getWeekNotesFor(weekNumber)
@@ -110,14 +110,14 @@ app.get('/edit-week-notes', async (request, reply) => {
 
 app.post('/edit-week-notes', async (request, reply) => {
   const queryParams = request.query as Record<string, string>
-  const weekNumber = parseInt(queryParams.week || '38')
+  const weekNumber = parseInt(queryParams.weekNumber || '38')
   const year = parseInt(queryParams.year || '1990')
   const { notes } = request.body as any
 
   storeWeekNotes(notes, weekNumber)
 
   // auto-close after save
-  reply.redirect(`/?editor=federica&weekNumber=${weekNumber}&year=${year}`)
+  reply.redirect(`/?weekNumber=${weekNumber}&year=${year}&editor=federica`)
 })
 
 app.listen({ port: 8125, host: '0.0.0.0' }, (err, address) => {
@@ -133,7 +133,7 @@ type EditTarget = {
 }
 
 function parseEditTarget(queryParams: Record<string, string>): EditTarget {
-  const weekNumber = parseInt(queryParams.week || '')
+  const weekNumber = parseInt(queryParams.weekNumber || '')
   const year = parseInt(queryParams.year || '')
   const dayOfWeek = parseInt(queryParams.dayOfWeek || '')
   const shift = parseInt(queryParams.shift || '')

@@ -46,7 +46,7 @@
     </table>
 
     {{#if allowEdit }}
-      <a href="/edit-week-notes?week={{weekNumber}}&year={{year}}">
+      <a href="/edit-week-notes?weekNumber={{weekNumber}}&year={{year}}">
     {{/if}}
 
     {{#if db.notes }}
@@ -67,7 +67,7 @@
         location.search = visitingUrlSearchParams.toString()
       }
       function redirectToEditPage(weekNumber, year, dayOfWeek, shift) {
-        location.href = `/edit?week=${weekNumber}&year=${year}&dayOfWeek=${dayOfWeek}&shift=${shift}`
+        location.href = `/edit?weekNumber=${weekNumber}&year=${year}&dayOfWeek=${dayOfWeek}&shift=${shift}`
       }
     </script>
   </body>
