@@ -6,11 +6,11 @@ import Fastify from 'fastify'
 import fs from 'fs'
 import handlebars from 'handlebars'
 import path from 'path'
-import { addToShift, addToShiftAsDefault } from './usecases/add'
+import { addToShift } from './usecases/add'
 import { getDatabaseOrDefault } from './usecases/db-access'
-import { deleteFromDefaultShift, deleteFromShift } from './usecases/delete'
+import { deleteFromShift } from './usecases/delete'
 import { storeWeekNotes } from './usecases/store-week-notes'
-import { getDefaultNamesFor, getNamesFor } from './usecases/view'
+import { getNamesFor } from './usecases/view'
 import { getWeekNotesFor } from './usecases/view-week-notes'
 
 dayjs.extend(isoWeek)
@@ -66,12 +66,10 @@ app.get('/database/*', async (request, reply) => {
 app.get('/edit', async (request, reply) => {
   const queryParams = request.query as Record<string, string>
   try {
-    const { weekNumber, year, dayOfWeek, shift, isDefaultWeek } = parseEditTarget(queryParams)
-    const names = isDefaultWeek
-      ? getDefaultNamesFor(dayOfWeek, shift)
-      : getNamesFor(weekNumber, dayOfWeek, shift)
+    const { weekNumber, year, dayOfWeek, shift } = parseEditTarget(queryParams)
+    const names = getNamesFor(weekNumber, dayOfWeek, shift)
 
-    return reply.view('edit.html', { names, weekNumber, year, isDefaultWeek })
+    return reply.view('edit.html', { names, weekNumber, year })
   } catch (error) {
     return reply.code(400).send((error as Error).message)
   }
@@ -80,21 +78,15 @@ app.get('/edit', async (request, reply) => {
 app.post('/edit', async (request, reply) => {
   const queryParams = request.query as Record<string, string>
   try {
-    const { weekNumber, year, dayOfWeek, shift, isDefaultWeek } = parseEditTarget(queryParams)
+    const { weekNumber, year, dayOfWeek, shift } = parseEditTarget(queryParams)
     const { action, name } = request.body as any
 
     switch (action) {
       case 'add':
-        if (isDefaultWeek)
-          addToShiftAsDefault(dayOfWeek, shift, name)
-        else
-          addToShift(weekNumber, dayOfWeek, shift, name)
+        addToShift(weekNumber, dayOfWeek, shift, name)
         break;
       case 'delete':
-        if (isDefaultWeek)
-          deleteFromDefaultShift(dayOfWeek, shift, name)
-        else
-          deleteFromShift(weekNumber, dayOfWeek, shift, name)
+        deleteFromShift(weekNumber, dayOfWeek, shift, name)
         break;
       default:
         throw Error(`Unknown edit action ${action}`)
@@ -136,7 +128,6 @@ type EditTarget = {
   year: number
   dayOfWeek: number
   shift: number
-  isDefaultWeek: boolean
 }
 
 function parseEditTarget(queryParams: Record<string, string>): EditTarget {
@@ -144,12 +135,11 @@ function parseEditTarget(queryParams: Record<string, string>): EditTarget {
   const year = parseInt(queryParams.year || '')
   const dayOfWeek = parseInt(queryParams.dayOfWeek || '')
   const shift = parseInt(queryParams.shift || '')
-  const isDefaultWeek = queryParams.week === 'default'
 
-  if (!isDefaultWeek && Number.isNaN(weekNumber))
+  if (Number.isNaN(weekNumber))
     throw Error('The week query parameter is mandatory')
 
-  if (!isDefaultWeek && Number.isNaN(year))
+  if (Number.isNaN(year))
     throw Error('The year query parameter is mandatory')
 
   if (Number.isNaN(dayOfWeek))
@@ -158,7 +148,7 @@ function parseEditTarget(queryParams: Record<string, string>): EditTarget {
   if (Number.isNaN(shift))
     throw Error('The shift query parameter is mandatory')
 
-  return { weekNumber, year, dayOfWeek, shift, isDefaultWeek }
+  return { weekNumber, year, dayOfWeek, shift }
 }
 
 function getMondayOfWeek(weekNumber: number, year: number): DayjsDate {

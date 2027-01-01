@@ -39,7 +39,7 @@
   </style>
 </head>
 <body>
-  <h1>Modifica turno{{#if isDefaultWeek}} *{{/if}}</h1>
+  <h1>Modifica turno</h1>
 
   <form method="post">
     <table>
@@ -79,7 +79,7 @@
 
   <button
     id="closeButton"
-    onclick="window.location.href='{{#if isDefaultWeek}}/?editor=federica{{else}}/?editor=federica&weekNumber={{weekNumber}}&year={{year}}{{/if}}'"
+    onclick="window.location.href='/?editor=federica&weekNumber={{weekNumber}}&year={{year}}'"
   >
     Chiudi
   </button>
